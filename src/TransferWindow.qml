@@ -19,6 +19,9 @@ ApplicationWindow {
     property real since: 0
     property real from: -1
     property string remaining: ""
+    // Later work keeps running after a failure; its error waits until it ends.
+    readonly property bool active: work !== "" || queued > 0
+    readonly property bool failed: !active && error !== ""
 
     onProgressChanged: {
         const now = Date.now()
@@ -92,8 +95,8 @@ ApplicationWindow {
 
             FolioText {
                 Layout.fillWidth: true
-                text: win.error || win.work
-                color: win.error ? theme.red : theme.brightForeground
+                text: win.failed ? win.error : win.work
+                color: win.failed ? theme.red : theme.brightForeground
                 elide: Text.ElideMiddle
                 maximumLineCount: 2
                 wrapMode: Text.Wrap
@@ -103,8 +106,8 @@ ApplicationWindow {
                 spacing: 6
                 ProgressBar {
                     Layout.fillWidth: true
-                    opacity: win.error ? 0 : 1
-                    indeterminate: !win.error && win.progress < 0
+                    opacity: win.failed ? 0 : 1
+                    indeterminate: !win.failed && win.progress < 0
                     value: Math.max(0, win.progress)
                 }
                 IconButton {
@@ -112,7 +115,7 @@ ApplicationWindow {
                     glyphSize: 14
                     implicitWidth: Math.round(26 * theme.textScale)
                     implicitHeight: implicitWidth
-                    text: win.error ? qsTr("Dismiss") : qsTr("Cancel")
+                    text: win.failed ? qsTr("Dismiss") : qsTr("Cancel")
                     onClicked: win.close()
                     // Tab reaches it, and Space or Return presses it. It
                     // doesn't start focused, so a stray key stops nothing.
@@ -134,7 +137,7 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 size: 11
                 color: theme.secondaryForeground
-                text: win.error || win.progress < 0 ? " "
+                text: win.failed || win.progress < 0 ? " "
                       : Math.floor(win.progress * 100) + "%" + (win.remaining ? " · " + win.remaining : "")
                         + (win.queued > 0 ? "  +" + win.queued : "")
             }

@@ -793,6 +793,12 @@ private slots:
 
         QPointer<QQuickWindow> transfer = find("transferWindow");
         QVERIFY(transfer);
+        // An earlier failure waits while work is still under way, so its
+        // button still cancels rather than dismisses.
+        auto *stop = transfer->findChild<QQuickItem *>("stopButton");
+        QVERIFY(stop);
+        transfer->setProperty("error", "Couldn't copy.");
+        QCOMPARE(stop->property("text").toString(), QStringLiteral("Cancel"));
         // Its stop button, reached from the keyboard, closes it and stops
         // the work; everything then goes.
         transfer->requestActivate();
